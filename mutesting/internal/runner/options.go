@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 
@@ -253,4 +254,33 @@ func (s *Settings) describe() string {
 		}
 	}
 	return strings.Join(parts, " ")
+}
+
+
+// applyTestMemoryLimit caps each test binary's memory with ulimit -d when
+// test_memory_limit_mb is set. A mutant stuck in an allocating loop then
+// dies on its own and counts as killed, instead of taking the machine down.
+//
+// It's -d, not -v, because Go reserves far more address space than it uses.
+// The limit is applied through go test's -exec, so the compiler and linker
+// aren't capped. That needs a wrapper script because go-mutesting splits
+// test_flags on whitespace.
+func (s *Settings) applyTestMemoryLimit(scratch string) error {
+	mb := s.Ints["test_memory_limit_mb"]
+	if mb <= 0 {
+		return nil
+	}
+	wrapper := filepath.Join(scratch, "test_memory_limit.sh")
+	if strings.ContainsAny(wrapper, " \t\n") {
+		return fmt.Errorf("test_memory_limit_mb: wrapper path %q has whitespace, which go-mutesting's test_flags cannot carry", wrapper)
+	}
+	script := fmt.Sprintf("#!/bin/sh\nulimit -d %d || exit 125\nexec \"$@\"\n", mb*1024)
+	if err := os.WriteFile(wrapper, []byte(script), 0o755); err != nil {
+		return fmt.Errorf("writing test memory limit wrapper: %w", err)
+	}
+	if s.Strings == nil {
+		s.Strings = map[string]string{}
+	}
+	s.Strings["test_flags"] = strings.TrimSpace(s.Strings["test_flags"] + " -exec=" + wrapper)
+	return nil
 }

@@ -55,6 +55,7 @@ STRING_SETTINGS = [
 INT_SETTINGS = [
     ("workers", 0, "Parallel mutation workers. 0 means one per CPU. Forced to 1 when :exec_script is set."),
     ("exec_timeout", 10, "Timeout in seconds for each mutant's test run."),
+    ("test_memory_limit_mb", 0, "Data-segment limit (ulimit -d) in MiB for each test binary go test starts. A mutant that allocates past it fails its run and scores as killed. 0 means no limit. Ignored when :exec_script is set."),
 ]
 
 # Repeatable string options. (name, doc)
