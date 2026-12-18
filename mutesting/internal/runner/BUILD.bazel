@@ -25,8 +25,11 @@ go_binary(
 go_test(
     name = "runner_test",
     srcs = [
+        "memlimit_test.go",
         "mutants_test.go",
         "options_test.go",
+        "race_off_test.go",
+        "race_on_test.go",
         "runfiles_test.go",
         "stage_test.go",
         "xdefs_test.go",

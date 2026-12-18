@@ -160,6 +160,7 @@ all 33 mutators.
 |---|---|---|---|
 | `workers` | int | 0 | Parallel workers; 0 means one per CPU. |
 | `exec_timeout` | int | 10 | Seconds allowed per mutant. |
+| `test_memory_limit_mb` | int | 0 | Memory cap (ulimit -d) in MiB per test run; a mutant that exceeds it counts as killed. 0 means no limit. |
 | `timeout_coefficient` | string | | Timeout as a multiple of the baseline test run; overrides `exec_timeout`. |
 | `test_flags` | string | | Extra flags for each `go test` run. |
 | `coverage` | bool | false | Compute covered-code score. |

@@ -126,6 +126,10 @@ func run(manifestPath, settingsPath, toolPath string, out outputs) error {
 		return writeSkipped(out, m, reason)
 	}
 
+	if err := settings.applyTestMemoryLimit(scratch); err != nil {
+		return err
+	}
+
 	configPath := filepath.Join(scratch, "config.yaml")
 	if err := settings.writeConfig(configPath); err != nil {
 		return fmt.Errorf("writing config: %w", err)
